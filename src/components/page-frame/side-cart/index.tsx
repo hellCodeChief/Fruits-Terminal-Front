@@ -1,7 +1,13 @@
+"use client";
+
 import { formatNumber } from "@/components/utils/format-number";
 import { IoCloseSharp } from "react-icons/io5";
 import SideCartBox from "./cart-box";
+import FruitOrderCartBox from "./fruit-order-cart-box";
 import Link from "next/link";
+import { useSelector } from "react-redux";
+import { RootState } from "@/app/store";
+import { rialText } from "@/app/fruit-order/catalog";
 
 export default function SideBasketContent({
   basketData,
@@ -10,6 +16,15 @@ export default function SideBasketContent({
   basketData: any;
   onClose: () => void;
 }) {
+  const fruitItems = useSelector((state: RootState) => state.fruitOrder.items);
+  const catalogCount = Array.isArray(basketData?.items) ? basketData.items.length : 0;
+  const count = catalogCount + fruitItems.length;
+  const fruitTotal = fruitItems.reduce(
+    (sum, item) => sum + item.kg * item.pricePerKg,
+    0
+  );
+  const catalogTotal = Number(basketData?.finalAmount) || 0;
+
   return (
     <div className="w-full h-full relative flex flex-col justify-between bg-light-bgGray">
       <div className="h-[45px] flex justify-center items-center">
@@ -23,29 +38,29 @@ export default function SideBasketContent({
           سبد خرید
         </span>
         <span className="text-[20] h-full w-[45px] flex justify-center items-center font-bold border border-light-textGray2 border-t-0">
-          1
+          {count}
         </span>
       </div>
-      {/* Cart List (content) */}
       <main className="flex-grow px-3 h-full overflow-auto">
-        {basketData.items ? (
-          basketData.items.map((item: any, index: any) => (
-            <SideCartBox key={index} item={item} />
-          ))
-        ) : (
-          <div>سبد خالی است</div>
-        )}
+        {fruitItems.map((item) => (
+          <FruitOrderCartBox key={item.id} item={item} />
+        ))}
+        {basketData.items?.length
+          ? basketData.items.map((item: any, index: any) => (
+              <SideCartBox key={item.id || index} item={item} />
+            ))
+          : null}
+        {!count ? <div>سبد خالی است</div> : null}
       </main>
-      {/* <footer className="absolute w-full bottom-1 left-0"> */}
       <footer className="">
-        {/* total price */}
         <div className="h-[59px] flex justify-between items-center px-4">
           <span className="text-[20px] font-bold">جمع کل:</span>
           <span className="text-[20px] font-bold text-light-myBrown">
-            {formatNumber(100000)} ریال
+            {fruitItems.length
+              ? rialText(catalogTotal + fruitTotal)
+              : `${formatNumber(catalogTotal)} ریال`}
           </span>
         </div>
-        {/* VIEW & CHECKOUT btns */}
         <div className="flex">
           <button className="h-[59px] w-1/2 bg-[#2a2a2a] text-light-myWhite hover:bg-light-myBrown duration-300">
             <Link

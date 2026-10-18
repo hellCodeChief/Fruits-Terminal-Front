@@ -16,6 +16,18 @@ export type FruitKind = {
   varieties: FruitVariety[];
 };
 
+// ✅ قیمت حدودی برای جمع سبد؛ تا بک‌اند برسد از رقم موجود می‌گیرد
+export function kindApproxPrice(kind: FruitKind) {
+  const open = kind.varieties.find((item) => item.available);
+  return open?.pricePerKg ?? kind.varieties[0]?.pricePerKg ?? 0;
+}
+
+export function kindVarietyHint(kind: FruitKind) {
+  const names = kind.varieties.map((item) => item.name).filter(Boolean);
+  if (!names.length) return "اختیاری";
+  return `مثلاً ${names.slice(0, 2).join(" یا ")}`;
+}
+
 export const fruitOrderCatalog: FruitKind[] = [
   {
     id: "potato",
