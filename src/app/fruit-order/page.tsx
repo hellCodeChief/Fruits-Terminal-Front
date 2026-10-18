@@ -15,6 +15,9 @@ import {
   rialText,
 } from "./catalog";
 
+// ✅ حداقل سفارش عمده فعلاً ثابت؛ بعداً از رقم یا بک‌اند می‌آید
+const MIN_ORDER_KG = 5;
+
 function toKg(value: number | string | null) {
   if (value === null || value === "") return null;
   const amount = typeof value === "number" ? value : Number(value);
@@ -34,6 +37,7 @@ export default function FruitOrderPage() {
     () => (openKind ? items.filter((item) => item.kindId === openKind.id) : []),
     [items, openKind]
   );
+  const shortWeight = kg !== null && kg < MIN_ORDER_KG;
 
   const total = items.reduce((sum, item) => sum + item.kg * item.pricePerKg, 0);
 
@@ -56,6 +60,10 @@ export default function FruitOrderPage() {
       message.warning("وزن را به کیلو بنویسید");
       return;
     }
+    if (weight < MIN_ORDER_KG) {
+      message.warning(`حداقل سفارش ${MIN_ORDER_KG} کیلو است`);
+      return;
+    }
     dispatch(
       addFruitOrderLine({
         id: `${openKind.id}-${Date.now()}`,
@@ -72,13 +80,16 @@ export default function FruitOrderPage() {
   };
 
   return (
-    <main className="w-full p-4">
+    // ✅ پایین صفحه جا برای نوار و دکمه مدیریت تا باکس جمع زیر آن نماند
+    <main className="w-full p-4 pb-40 lg:pb-8">
       <Typography.Title level={2}>سفارش خرید میوه</Typography.Title>
       <Typography.Paragraph className="!mb-4">
         روی هر میوه بزنید، وزن را بنویسید و به سبد بفرستید. نوع رقم اختیاری است.
+        حداقل سفارش {MIN_ORDER_KG.toLocaleString("fa-IR")} کیلو است.
       </Typography.Paragraph>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {/* ✅ آیکون‌های جمع‌وجور تا در یک صفحه بیشتر جا شود */}
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
         {fruitOrderCatalog.map((kind) => {
           const lines = items.filter((item) => item.kindId === kind.id);
           const pickedKg = lines.reduce((sum, item) => sum + item.kg, 0);
@@ -88,18 +99,26 @@ export default function FruitOrderPage() {
               hoverable
               size="small"
               onClick={() => openFruit(kind.id)}
-              className={`min-w-0 cursor-pointer text-center shadow-sm ${
+              className={`min-w-0 cursor-pointer text-center shadow-sm [&_.ant-card-body]:!p-2 ${
                 lines.length
                   ? "!border-2 !border-light-primary"
                   : "!border !border-neutral-200"
               }`}
             >
-              <img src={kind.icon} alt="" width={64} height={64} className="mx-auto h-16 w-16" />
-              <div className="mt-2 break-words">{kind.name}</div>
+              <img
+                src={kind.icon}
+                alt=""
+                width={40}
+                height={40}
+                className="mx-auto h-10 w-10"
+              />
+              <div className="mt-1 break-words text-sm leading-tight">{kind.name}</div>
               {lines.length > 0 && (
-                <div className="mt-1 flex flex-col items-center gap-1">
-                  <Tag color="green">در سبد</Tag>
-                  <div>{pickedKg.toLocaleString("fa-IR")} کیلو</div>
+                <div className="mt-1 flex flex-col items-center gap-0.5">
+                  <Tag color="green" className="!m-0 !text-xs">
+                    در سبد
+                  </Tag>
+                  <div className="text-xs">{pickedKg.toLocaleString("fa-IR")} کیلو</div>
                 </div>
               )}
             </Card>
@@ -164,53 +183,62 @@ export default function FruitOrderPage() {
                 step={1}
                 precision={0}
                 controls={false}
-                placeholder="چند کیلو؟"
+                placeholder={`حداقل ${MIN_ORDER_KG} کیلو`}
+                status={shortWeight ? "error" : ""}
                 value={kg}
                 onChange={(value) => setKg(toKg(value))}
               />
+              {shortWeight && (
+                <Typography.Text type="danger">
+                  حداقل سفارش {MIN_ORDER_KG.toLocaleString("fa-IR")} کیلو است.
+                </Typography.Text>
+              )}
             </div>
 
-            <Button type="primary" block onClick={addToBasket}>
+            <Button type="primary" block disabled={shortWeight} onClick={addToBasket}>
               افزودن به سبد خرید
             </Button>
           </div>
         )}
       </Modal>
 
-      <Card
-        size="small"
-        title="سبد همین صفحه"
-        className="mt-3 w-full min-w-0 max-w-full !border !border-neutral-200 shadow-sm"
-      >
-        {items.length === 0 ? (
-          <div>هنوز چیزی در سبد نیست.</div>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {items.map((line) => (
-              <div
-                key={line.id}
-                className="flex min-w-0 items-start justify-between gap-2"
-              >
-                <div className="min-w-0 break-words">
-                  {line.kindName}
-                  {line.varietyNote ? `، ${line.varietyNote}` : ""} —{" "}
-                  {line.kg.toLocaleString("fa-IR")} کیلو —{" "}
-                  {rialText(line.kg * line.pricePerKg)}
-                </div>
-                <Button
-                  type="link"
-                  danger
-                  className="!px-0 shrink-0"
-                  onClick={() => dispatch(removeFruitOrderLine(line.id))}
+      {/* ✅ فاصله از شبکه و فضای اسکرول تا از زیر دکمه مدیریت دربیاید */}
+      <div className="mt-8 mb-8">
+        <Card
+          size="small"
+          title="سبد همین صفحه"
+          className="w-full min-w-0 max-w-full !border !border-neutral-200 shadow-sm"
+        >
+          {items.length === 0 ? (
+            <div>هنوز چیزی در سبد نیست.</div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {items.map((line) => (
+                <div
+                  key={line.id}
+                  className="flex min-w-0 items-start justify-between gap-2"
                 >
-                  حذف
-                </Button>
-              </div>
-            ))}
-            <div className="font-bold">جمع حدودی: {rialText(total)}</div>
-          </div>
-        )}
-      </Card>
+                  <div className="min-w-0 break-words">
+                    {line.kindName}
+                    {line.varietyNote ? `، ${line.varietyNote}` : ""} —{" "}
+                    {line.kg.toLocaleString("fa-IR")} کیلو —{" "}
+                    {rialText(line.kg * line.pricePerKg)}
+                  </div>
+                  <Button
+                    type="link"
+                    danger
+                    className="!px-0 shrink-0"
+                    onClick={() => dispatch(removeFruitOrderLine(line.id))}
+                  >
+                    حذف
+                  </Button>
+                </div>
+              ))}
+              <div className="font-bold">جمع حدودی: {rialText(total)}</div>
+            </div>
+          )}
+        </Card>
+      </div>
     </main>
   );
 }
