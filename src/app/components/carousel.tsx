@@ -44,6 +44,26 @@ export default function LandingCarousel() {
         infinite
         className="w-full h-max"
       >
+        {/* Fall landing slides: daily fruit at the terminal, then bulk fruit for a gathering. */}
+        <div className="h-[450px]">
+          <Image
+            className="w-full h-full object-cover object-center"
+            width={1920}
+            height={900}
+            src="/slider5.png"
+            alt=""
+          />
+        </div>
+        <div className="h-[450px]">
+          <Image
+            className="w-full h-full object-cover object-center"
+            width={1920}
+            height={900}
+            src="/slider6.png"
+            alt=""
+          />
+        </div>
+        {/*
         <div className="h-[450px]">
           <Image
             className="w-full h-full object-cover object-center"
@@ -80,6 +100,7 @@ export default function LandingCarousel() {
             alt=""
           />
         </div>
+        */}
       </Carousel>
     </div>
   );
