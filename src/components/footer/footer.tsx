@@ -51,7 +51,7 @@ export default function Footer() {
         </div>
 
         <div className="w-full lg:w-[40%] my-3 px-2 lg:my-0 flex justify-center items-center">
-          <div
+          {/* <div
             className="w-[200px] h-[200px] enamad-wrapper m-auto"
             dangerouslySetInnerHTML={{
               __html: `
@@ -67,7 +67,7 @@ export default function Footer() {
                       </a>
                     `,
             }}
-          />
+          /> */}
           {/* <ul className="flex flex-wrap justify-center items-center">
             <li className="px-2 font-medium">
               <a href="">ژل شست‌وشوی صورت</a>

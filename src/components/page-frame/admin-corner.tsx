@@ -3,6 +3,7 @@
 import {
   AppleOutlined,
   AppstoreOutlined,
+  FileTextOutlined,
   SafetyCertificateOutlined,
   TagOutlined,
   TeamOutlined,
@@ -45,6 +46,15 @@ export default function AdminCorner() {
       href: "/dashboard/daily-product",
       label: "افزودن بار",
       icon: <TruckOutlined className="text-lg text-light-primary" />,
+    });
+  }
+  // ✅ کنار افزودن بار؛ فقط مجوز دیدن سفارش‌ها
+  if (god || names.has("basket:read")) {
+    links.push({
+      key: "invoices",
+      href: "/dashboard/pre-invoice",
+      label: "سفارش‌ها",
+      icon: <FileTextOutlined className="text-lg text-light-primary" />,
     });
   }
   if (god || names.has("product:create")) {

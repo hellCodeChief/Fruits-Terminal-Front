@@ -1,11 +1,38 @@
 import { RiMenu3Fill } from "react-icons/ri";
 import { FiUser } from "react-icons/fi";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import Cookies from "js-cookie";
+import { Typography } from "antd";
+import type { RootState } from "@/app/store";
+import { AuthCard } from "@/components/account/auth-card";
 import SideContentLogin from "./login";
 import SideContentMenu from "./menu";
 
+// ✅ همان کوکی userInfo که ورود با JSON.stringify می‌نویسد
+function readUserInfoCookie() {
+  const raw = Cookies.get("userInfo");
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as { firstName?: string; lastName?: string; phone?: string };
+  } catch {
+    return null;
+  }
+}
+
 export default function MenuSideContent() {
   const [isMenu, setIsMenu] = useState(true);
+  // ✅ همان شرط کاربرِ دکمه خروج
+  const user = useSelector((state: RootState) => state.user.userInfo);
+  const [profile, setProfile] = useState<ReturnType<typeof readUserInfoCookie>>(null);
+
+  useEffect(() => {
+    // ✅ نام و تلفن فقط از کوکی موجود خوانده می‌شود
+    setProfile(user ? readUserInfoCookie() : null);
+  }, [user]);
+
+  const name = [profile?.firstName, profile?.lastName].filter(Boolean).join(" ");
+
   return (
     <div className="w-full h-full flex flex-col">
       <header className="flex h-[55px]">
@@ -29,14 +56,26 @@ export default function MenuSideContent() {
           }`}
         >
           <FiUser className="text-[24px]" />
-          <span className="pb-1 ps-3">ورود</span>
+          <span className="pb-1 ps-3">{user ? "پروفایل کاربر" : "ورود"}</span>
         </button>
       </header>
-      <main className="flex-grow relative overflow-hidden">
+      {/* ✅ فرم بلند داخل زبانه ورود اسکرول شود، نه کل صفحه */}
+      <main className="min-h-0 flex-grow relative overflow-hidden">
         {/* SIDE MENU Content */}
         {isMenu && <SideContentMenu />}
-        {/* SIDE LOGIN Content */}
-        {!isMenu && <SideContentLogin />}
+        {/* ✅ مهمان فرم ورود؛ کاربر واردشده فقط پروفایل همین زبانه */}
+        {!isMenu && !user && <SideContentLogin />}
+        {!isMenu && user && (
+          <div className="h-full overflow-y-auto p-4">
+            <AuthCard>
+              <Typography.Title level={4} style={{ textAlign: "center", marginTop: 0 }}>
+                پروفایل کاربر
+              </Typography.Title>
+              {name ? <p className="text-center">{name}</p> : null}
+              {profile?.phone ? <p className="text-center">{profile.phone}</p> : null}
+            </AuthCard>
+          </div>
+        )}
       </main>
     </div>
   );

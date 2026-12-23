@@ -1,33 +1,24 @@
+import { useState } from "react";
 import LoginComponent from "@/components/account/login/login-component";
-import { Input, Divider } from "antd";
-import Link from "next/link";
+import RegisterForm from "@/app/account/register/form";
+import { AuthCard, AuthSwitchLine } from "@/components/account/auth-card";
 
+// ✅ همان کارت و خط جابه‌جایی صفحه حساب، داخل زبانه ورود
 export default function SideContentLogin() {
+  // ✅ پیش‌فرض ورود است
+  const [mode, setMode] = useState<"login" | "register">("login");
+
   return (
-    <>
-      <div className="px-4 py-5 flex flex-col gap-4">
-        <LoginComponent />
-        {/* <Input
-          style={{ borderRadius: "0" }}
-          className="h-[50px]"
-          placeholder="09xxxxxxxxx شماره همراه"
+    <div className="h-full overflow-y-auto p-4">
+      <AuthCard>
+        {/* ✅ همان ارسال ورود یا ثبت‌نام */}
+        {mode === "login" ? <LoginComponent /> : <RegisterForm />}
+        <AuthSwitchLine
+          mode={mode}
+          onShowLogin={() => setMode("login")}
+          onShowRegister={() => setMode("register")}
         />
-        <Input.Password
-          style={{ borderRadius: "0" }}
-          className="h-[50px]"
-          placeholder="رمز عبور"
-        />
-        <a href="#">رمز عبور خود را فراموش کرده اید ؟</a>
-        <button className="w-full h-[40px] bg-light-myBlack text-light-myWhite">
-          ورود
-        </button> */}
-      </div>
-      <Divider style={{ borderColor: "#e4e4e4" }} plain>
-        یا
-      </Divider>
-      <Link href="/account">
-        <button className="w-full font-bold mt-4">ثبت نام</button>
-      </Link>
-    </>
+      </AuthCard>
+    </div>
   );
 }

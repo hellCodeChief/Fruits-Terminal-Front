@@ -6,8 +6,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/app/store";
 import {
   addFruitOrderLine,
+  clearFruitOrder,
   removeFruitOrderLine,
 } from "@/app/store/fruitOrder/fruitOrderSlice";
+import { createFruitOrderRequest } from "@/components/utils/actionsClient";
 import {
   fruitOrderCatalog,
   kindApproxPrice,
@@ -29,6 +31,8 @@ function toKg(value: number | string | null) {
 export default function FruitOrderPage() {
   const dispatch = useDispatch();
   const items = useSelector((state: RootState) => state.fruitOrder.items);
+  const user = useSelector((state: RootState) => state.user.userInfo);
+  const [sending, setSending] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [varietyNote, setVarietyNote] = useState("");
   const [kg, setKg] = useState<number | null>(null);
@@ -77,6 +81,38 @@ export default function FruitOrderPage() {
     );
     message.success("به سبد خرید اضافه شد");
     closeFruit();
+  };
+
+  const submitOrder = async () => {
+    if (!user) {
+      message.warning("برای ثبت سفارش وارد شوید");
+      return;
+    }
+    if (items.length === 0) {
+      message.warning("سبد خالی است");
+      return;
+    }
+    setSending(true);
+    try {
+      await createFruitOrderRequest(
+        items.map((line) => {
+          const item: { product: string; quantity: number; unitPrice?: number } = {
+            product: line.varietyNote
+              ? `${line.kindName}، ${line.varietyNote}`
+              : line.kindName,
+            quantity: line.kg,
+          };
+          if (Number(line.pricePerKg) > 0) item.unitPrice = line.pricePerKg;
+          return item;
+        })
+      );
+      dispatch(clearFruitOrder());
+      message.success("سفارش ثبت شد");
+    } catch (err) {
+      message.error(err instanceof Error ? err.message : "ثبت سفارش انجام نشد");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -236,6 +272,21 @@ export default function FruitOrderPage() {
               ))}
               <div className="font-bold">جمع حدودی: {rialText(total)}</div>
             </div>
+          )}
+          <Button
+            type="primary"
+            block
+            className="mt-3"
+            loading={sending}
+            disabled={items.length === 0 || !user || sending}
+            onClick={submitOrder}
+          >
+            تأیید
+          </Button>
+          {items.length > 0 && !user && (
+            <Typography.Text type="secondary" className="mt-2 block">
+              برای ثبت سفارش وارد شوید.
+            </Typography.Text>
           )}
         </Card>
       </div>
