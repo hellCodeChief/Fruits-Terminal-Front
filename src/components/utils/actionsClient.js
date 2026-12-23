@@ -472,6 +472,49 @@ export const addToBasketClient = async (_items) => {
   }
 };
 
+function invoiceErrorText(body) {
+  const raw = body?.data?.data?.message ?? body?.data?.message ?? body?.message;
+  if (Array.isArray(raw)) return raw.filter(Boolean).join("، ");
+  if (typeof raw === "string" && raw.trim()) return raw;
+  return "ثبت سفارش انجام نشد";
+}
+
+function invoiceRows(body) {
+  if (Array.isArray(body)) return body;
+  if (Array.isArray(body?.data)) return body.data;
+  if (Array.isArray(body?.data?.data)) return body.data.data;
+  return [];
+}
+
+// ✅ فهرست درخواست‌ها روی سبد
+export const getRequestedBasketsClient = async () => {
+  const response = await authFetch(`${BASE_URL}/basket/requests`, {});
+  const body = await response.json().catch(() => null);
+  if (response.status === 401 || response.status === 403) {
+    throw new Error("به این فهرست دسترسی ندارید");
+  }
+  if (!response.ok) {
+    throw new Error(invoiceErrorText(body));
+  }
+  return invoiceRows(body);
+};
+
+// ✅ تأیید سفارش میوه؛ یک سبد requested، جدا از سبد فروشگاه
+export const createFruitOrderRequest = async (items) => {
+  const response = await authFetch(`${BASE_URL}/basket/request`, {
+    method: "POST",
+    body: JSON.stringify({ items }),
+  });
+  const body = await response.json().catch(() => null);
+  if (response.status === 401) {
+    throw new Error("برای ثبت سفارش وارد شوید");
+  }
+  if (!response.ok) {
+    throw new Error(invoiceErrorText(body));
+  }
+  return body;
+};
+
 //checkout basket
 // basket
 export const checkoutBasketClient = async (_basketId) => {

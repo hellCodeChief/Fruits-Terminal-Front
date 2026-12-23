@@ -37,12 +37,10 @@ export default function LoginComponent() {
   };
 
   return (
-    <Form
-      onFinish={handleSubmit}
-      className="flex flex-col gap-4"
-      autoComplete="off"
-    >
+    <Form onFinish={handleSubmit} autoComplete="off">
+      {/* ✅ فاصله کمتر تا فرم در یک نما بماند */}
       <Form.Item
+        className="!mb-2"
         name="phone"
         rules={[
           { required: true, message: "شماره همراه الزامی است" },
@@ -54,18 +52,19 @@ export default function LoginComponent() {
       >
         <Input
           placeholder="09xxxxxxxxx شماره همراه"
-          className="h-[50px]"
+          className="h-10"
           style={{ borderRadius: "0" }}
         />
       </Form.Item>
 
       <Form.Item
+        className="!mb-2"
         name="password"
         rules={[{ required: true, message: "رمز عبور الزامی است" }]}
       >
         <Input.Password
           placeholder="رمز عبور"
-          className="h-[50px]"
+          className="h-10"
           style={{ borderRadius: "0" }}
         />
       </Form.Item>

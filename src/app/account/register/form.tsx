@@ -24,28 +24,26 @@ export default function RegisterForm() {
       autoComplete="off"
       className="flex flex-wrap justify-center w-full max-w-xl mx-auto"
     >
-      {/* First Name */}
-      <div className="flex items-center flex-nowrap w-full mb-5">
+      {/* ✅ فاصله کمتر بین ردیف‌ها */}
+      <div className="flex items-center flex-nowrap w-full mb-2">
         <label className="w-[25%] flex-auto text-md font-medium text-gray-900 dark:text-white">
           نام
         </label>
         <Form.Item name="firstName" className="w-[75%] mb-0">
-          <Input placeholder="نام" className="h-[50px] rounded-none" />
+          <Input placeholder="نام" className="h-10 rounded-none" />
         </Form.Item>
       </div>
 
-      {/* Last Name */}
-      <div className="flex items-center flex-nowrap w-full mb-5">
+      <div className="flex items-center flex-nowrap w-full mb-2">
         <label className="w-[25%] flex-auto text-md font-medium text-gray-900 dark:text-white">
           نام خانوادگی
         </label>
         <Form.Item name="lastName" className="w-[75%] mb-0">
-          <Input placeholder="نام خانوادگی" className="h-[50px] rounded-none" />
+          <Input placeholder="نام خانوادگی" className="h-10 rounded-none" />
         </Form.Item>
       </div>
 
-      {/* Mobile */}
-      <div className="flex items-center flex-nowrap w-full mb-5">
+      <div className="flex items-center flex-nowrap w-full mb-2">
         <label className="w-[25%] flex-auto text-md font-medium text-gray-900 dark:text-white">
           شماره همراه
         </label>
@@ -62,22 +60,20 @@ export default function RegisterForm() {
         >
           <Input
             placeholder="09xxxxxxxxx شماره همراه"
-            className="h-[50px] rounded-none"
+            className="h-10 rounded-none"
           />
         </Form.Item>
       </div>
-      {/* address */}
-      <div className="flex items-center flex-nowrap w-full mb-5">
+      <div className="flex items-center flex-nowrap w-full mb-2">
         <label className="w-[25%] flex-auto text-md font-medium text-gray-900 dark:text-white">
           آدرس
         </label>
         <Form.Item name="address" className="w-[75%] mb-0">
-          <Input placeholder="آدرس" className="h-[50px] rounded-none" />
+          <Input placeholder="آدرس" className="h-10 rounded-none" />
         </Form.Item>
       </div>
 
-      {/* Password */}
-      <div className="flex items-center flex-nowrap w-full mb-5">
+      <div className="flex items-center flex-nowrap w-full mb-2">
         <label className="w-[25%] text-md font-medium text-gray-900 dark:text-white">
           گذرواژه
         </label>
@@ -93,13 +89,13 @@ export default function RegisterForm() {
         >
           <Input.Password
             placeholder="رمز عبور"
-            className="h-[50px] rounded-none"
+            className="h-10 rounded-none"
           />
         </Form.Item>
       </div>
 
       {/* Submit Button */}
-      <Form.Item className="w-full">
+      <Form.Item className="w-full !mb-0">
         <Button
           type="primary"
           htmlType="submit"

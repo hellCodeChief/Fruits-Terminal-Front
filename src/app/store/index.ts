@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import userReducer from "./user/userSlice";
 import wishlistReducer from "./wishlist/wishlistSlice";
 import basketReducer from "./basket/basketSlice";
+import fruitOrderReducer from "./fruitOrder/fruitOrderSlice";
 
 import { loginSuccess, logout } from "./user/userSlice";
 // import { addToWishlist, removeFromWishlist } from './wishlist/wishlistSlice';
@@ -11,6 +12,7 @@ export const store = configureStore({
     user: userReducer,
     whishlits: wishlistReducer,
     basket: basketReducer,
+    fruitOrder: fruitOrderReducer,
   },
 });
 

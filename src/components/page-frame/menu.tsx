@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 // icons import
-// ✅ آیکون‌های سبد، علاقه و جستجو کنار کاربر خاموش شده‌اند
-// import { RiFileList2Line } from "react-icons/ri";
+// ✅ علاقه و جستجو خاموش؛ سبد برای سفارش عمده روشن است
+import { RiFileList2Line } from "react-icons/ri";
 // import { FaRegHeart } from "react-icons/fa6";
 // import { FiSearch } from "react-icons/fi";
 import { RiMenu3Fill } from "react-icons/ri";
+import { Badge } from "antd";
 import DropDownShop from "./dropdowns/shop";
 import DropDownHome from "./dropdowns/home";
 import DropDownPages from "./dropdowns/pages";
@@ -29,7 +30,11 @@ export default function PageFrameMenu() {
   // const [loading, setLoading] = useState(false);
   const user = useSelector((state: RootState) => state.user);
   const basket = useSelector((state: RootState) => state.basket);
+  const fruitOrderCount = useSelector(
+    (state: RootState) => state.fruitOrder.items.length
+  );
   const dispatch = useDispatch();
+  const basketBadge = (basket.items?.length || 0) + fruitOrderCount;
 
   useCheckAuth();
 
@@ -105,7 +110,7 @@ export default function PageFrameMenu() {
           </div>
           {/* cart icons */}
           <div className="flex-[3] flex justify-end gap-3">
-            {/* ✅ آیکون‌های سمت چپ؛ فقط کاربر می‌ماند
+            {/* ✅ سبد برای دیدن سفارش عمده و کالاهای قبلی */}
             <button
               className="relative"
               onClick={() => {
@@ -114,17 +119,10 @@ export default function PageFrameMenu() {
               }}
             >
               <span style={{ position: "absolute", top: -7, right: -7 }}>
-                <Badge count={basket.items.length}></Badge>
+                <Badge count={basketBadge}></Badge>
               </span>
               <RiFileList2Line className="text-[24px]" />
             </button>
-            <button className="">
-              <FaRegHeart className="text-[24px]" />
-            </button>
-            <button className="">
-              <FiSearch className="text-[24px]" />
-            </button>
-            */}
             <UserDropdown />
           </div>
         </div>

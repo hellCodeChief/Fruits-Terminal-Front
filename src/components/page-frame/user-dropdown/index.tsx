@@ -91,6 +91,13 @@ const UserDropdown = () => {
       label: <Link href="/dashboard/daily-product">افزودن بار</Link>,
     });
   }
+  // ✅ کنار افزودن بار؛ فقط مجوز دیدن سفارش‌ها
+  if (fromLg && can("basket:read")) {
+    items.push({
+      key: "invoices",
+      label: <Link href="/dashboard/pre-invoice">سفارش‌ها</Link>,
+    });
+  }
   if (fromLg && can("product:create")) {
     items.push({
       key: "addProduct",
@@ -121,6 +128,11 @@ const UserDropdown = () => {
       label: <Link href="/dashboard/user">کاربران</Link>,
     });
   }
+  // ✅ ورود مهمان، برای کاربر واردشده پروفایل کاربر است
+  items.push({
+    key: "profile",
+    label: <Link href="/account">پروفایل کاربر</Link>,
+  });
   items.push({
     key: "logout",
     label: (

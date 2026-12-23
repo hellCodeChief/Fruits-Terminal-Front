@@ -1,91 +1,56 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Input, Divider, Form, Button } from "antd";
-import RegisterForm from "./register/form";
-import LoginForm from "./login/form";
 import { Provider } from "react-redux";
 import { store } from "@/app/store";
 import LoginComponent from "@/components/account/login/login-component";
+import RegisterForm from "./register/form";
+import { AuthCard, AuthSwitchLine } from "@/components/account/auth-card";
 
-export default function LoginPage() {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-  const [showForgetPassword, setShowForgetPassword] = useState<boolean>(false);
+// ✅ همان دکمه‌های سیاه و سفید منو؛ ردیف هم‌عرض کارت
+function accountLipClass(active: boolean) {
+  return `h-full w-1/2 border flex justify-center items-center duration-300 ${
+    active
+      ? "bg-light-myBlack text-light-myWhite border-light-myBlack"
+      : "bg-light-myWhite text-light-myBlack border-light-textGray2"
+  }`;
+}
+
+// ✅ میان هدر و نوار پایین؛ اگر فرم بلندتر باشد فقط همین بخش اسکرول می‌شود
+function AccountPanel() {
+  // ✅ پیش‌فرض ورود است؛ صفحه حساب برای مهمان و کاربر واردشده همین فرم‌هاست
+  const [mode, setMode] = useState<"login" | "register">("login");
 
   return (
-    <div className="container px-4 mx-auto">
-      <div className="flex flex-col md:flex-row flex-wrap justify-between">
-        {/*  login  and forget password */}
-        <div className="flex-1 p-3 pt-[100px]">
-          {showForgetPassword ? (
-            <div className="flex flex-col items-center">
-              <h1 className="text-center fz2 font-bold pb-[50px]">
-                رمز عبور خود را بازنشانی کنید
-              </h1>
-              <form className="flex flex-wrap justify-center w-[100%]">
-                <div className="flex items-center flex-nowrap w-full mb-5">
-                  <label className="w-[25%] flex-auto text-md font-medium text-gray-900 dark:text-white">
-                    شماره همراه
-                  </label>
-                  <Input
-                    style={{ borderRadius: "0" }}
-                    className="h-[50px]"
-                    placeholder="09xxxxxxxxx شماره همراه"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="text-white bg-black border hover:bg-white hover:text-light-myBrown  hover:border-light-myBrown font-medium text-md w-full sm:w-auto px-5 py-2.5 text-center"
-                >
-                  ارسال
-                </button>
-              </form>
-              <div className="flex justify-center mt-5">
-                <button
-                  className="px-3"
-                  onClick={() => setShowForgetPassword(false)}
-                >
-                  لغو
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="flex flex-col items-center">
-              <h1 className="text-center fz2 font-bold pb-[50px]">ورود</h1>
-              <Provider store={store}>
-                {/* <LoginForm /> */}
-                <LoginComponent />
-              </Provider>
-              <div className="flex justify-center mt-5">
-                <button
-                  className="px-3"
-                  onClick={() => setShowForgetPassword(true)}
-                >
-                  فراموشی رمز عبور
-                </button>
-                <button className="px-3" onClick={() => router.push("/")}>
-                  بازگشت به فروشگاه
-                </button>
-              </div>
-            </div>
-          )}
+    <div className="flex w-full overflow-y-auto h-[calc(100vh-56px-6rem)] lg:h-[calc(100vh-56px-48px)]">
+      <div className="m-auto w-full max-w-md p-4">
+        {/* ✅ لب‌ها بالای کارت و هم‌عرض آن */}
+        <div className="mb-3 flex h-10 w-full">
+          <button type="button" onClick={() => setMode("login")} className={accountLipClass(mode === "login")}>
+            ورود
+          </button>
+          <button type="button" onClick={() => setMode("register")} className={accountLipClass(mode === "register")}>
+            ثبت‌نام
+          </button>
         </div>
-        <div className="w-[10%] hidden md:block"></div>
-        {/*  register  */}
-        <div className="flex-1 p-3 pt-[100px]">
-          <div className="flex flex-col items-center">
-            <h1 className="text-center fz2 font-bold pb-[50px]">عضویت</h1>
-            <RegisterForm />
-            <div className="flex justify-center mt-5">
-              <button className="px-3" onClick={() => router.push("/")}>
-                بازگشت به فروشگاه
-              </button>
-            </div>
-          </div>
-        </div>
+        <AuthCard>
+          {/* ✅ همان ارسال ورود یا ثبت‌نام */}
+          {mode === "login" ? <LoginComponent /> : <RegisterForm />}
+          <AuthSwitchLine
+            mode={mode}
+            onShowLogin={() => setMode("login")}
+            onShowRegister={() => setMode("register")}
+          />
+        </AuthCard>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Provider store={store}>
+      <AccountPanel />
+    </Provider>
   );
 }
